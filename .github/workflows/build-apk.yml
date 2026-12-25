@@ -13,12 +13,16 @@ jobs:
       - name: Checkout Repo
         uses: actions/checkout@v4
 
-      - name: Extract Project ZIP
+      - name: Extract Project ZIP & Copy google-services.json
         run: |
           mkdir -p build_src
-          ZIP_FILE=$(ls *.zip | head -n 1)
+          ZIP_FILE=$(ls -t *.zip | head -n 1)
           echo "Extracting $ZIP_FILE ..."
-          unzip -o "$ZIP_FILE" -d build_src
+          unzip -oq "$ZIP_FILE" -d build_src
+          if [ -f "google-services.json" ]; then
+            cp google-services.json build_src/app/google-services.json
+            echo "Copied google-services.json into build_src/app/"
+          fi
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -36,10 +40,10 @@ jobs:
         run: gradle assembleDebug --no-daemon
 
       - name: Rename APK
-        run: cp build_src/app/build/outputs/apk/debug/app-debug.apk Anru-Studio-Pro-v28.apk
+        run: cp build_src/app/build/outputs/apk/debug/app-debug.apk AnruStudioPro.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Anru-Studio-Pro-APK
-          path: Anru-Studio-Pro-v28.apk
+          path: AnruStudioPro.apk
