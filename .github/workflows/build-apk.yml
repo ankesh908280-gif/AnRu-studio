@@ -30,13 +30,16 @@ jobs:
           fi
 
       - name: Restore Permanent Debug Keystore
-        if: ${{ secrets.ANRU_STUDIO_KEYSTORE_B64 != '' }}
         env:
           KEYSTORE_B64: ${{ secrets.ANRU_STUDIO_KEYSTORE_B64 }}
         run: |
-          mkdir -p "$HOME/.android"
-          echo "$KEYSTORE_B64" | tr -d '\n\r ' | base64 -d > "$HOME/.android/debug.keystore"
-          echo "Permanent keystore restored successfully!"
+          if [ -n "$KEYSTORE_B64" ]; then
+            mkdir -p "$HOME/.android"
+            echo "$KEYSTORE_B64" | tr -d '\n\r ' | base64 -d > "$HOME/.android/debug.keystore"
+            echo "Permanent keystore restored successfully!"
+          else
+            echo "WARNING: ANRU_STUDIO_KEYSTORE_B64 secret is empty!"
+          fi
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
