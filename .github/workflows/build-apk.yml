@@ -36,7 +36,8 @@ jobs:
           if [ -n "$KEYSTORE_B64" ]; then
             mkdir -p "$HOME/.android"
             echo "$KEYSTORE_B64" | tr -d '\n\r ' | base64 -d > "$HOME/.android/debug.keystore"
-            echo "Permanent keystore restored successfully!"
+            cp "$HOME/.android/debug.keystore" build_src/app/anru_debug.keystore
+            echo "Permanent keystore restored into app/anru_debug.keystore!"
           else
             echo "WARNING: ANRU_STUDIO_KEYSTORE_B64 secret is empty!"
           fi
@@ -55,6 +56,9 @@ jobs:
       - name: Build Debug APK
         working-directory: build_src
         run: gradle assembleDebug --no-daemon
+
+      - name: Verify APK SHA-1
+        run: keytool -printcert -jarfile build_src/app/build/outputs/apk/debug/app-debug.apk | grep -E "SHA1:|SHA256:"
 
       - name: Rename APK
         run: cp build_src/app/build/outputs/apk/debug/app-debug.apk Anru-Studio-Pro-v2.0.1.apk
